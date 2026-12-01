@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>docx2typst — Live Browser WASM Demo</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --code-bg: #0f172a;
+      --code-ink: #f1f5f9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3rem;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.5;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem 1rem;
+      margin-bottom: 1.25rem;
+    }
+    header h1 { margin: 0; font-size: 1.65rem; letter-spacing: -0.02em; }
+    header .tagline { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.95rem; }
+    .repo-link {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+      padding: 0.35rem 0.75rem;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      background: var(--accent-soft);
+    }
+    .repo-link:hover { background: #dbeafe; }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .samples {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+    .sample-btn {
+      padding: 0.35rem 0.7rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+    .sample-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .sample-btn.active { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .sample-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .drop {
+      border: 2px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      background: #f8fafc;
+      transition: border-color 0.15s, background 0.15s;
+      font-size: 0.95rem;
+    }
+    .drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+    .drop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .drop input[type="file"] { margin-left: 0.5rem; font-size: 0.85rem; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem 1rem;
+      align-items: center;
+      margin: 1rem 0 0.75rem;
+    }
+    .controls label { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.875rem; color: var(--muted); }
+    .controls input[type="text"] {
+      width: 7.5rem;
+      padding: 0.3rem 0.5rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.82rem;
+    }
+    .controls select, .controls button {
+      padding: 0.35rem 0.7rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      background: #fff;
+      color: var(--ink);
+    }
+    .controls button { cursor: pointer; font-weight: 500; }
+    .controls button:hover:not(:disabled) { background: #f1f5f9; border-color: #94a3b8; }
+    .controls button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .actions { display: inline-flex; gap: 0.45rem; margin-left: auto; flex-wrap: wrap; }
+
+    .error-banner {
+      display: none;
+      border-left: 4px solid #dc2626;
+      background: #fef2f2;
+      color: #991b1b;
+      padding: 0.75rem 1rem;
+      margin: 0.75rem 0;
+      border-radius: 6px;
+      font-size: 0.875rem;
+    }
+    .error-banner.visible { display: block; }
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem 0.85rem;
+      align-items: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin: 0.45rem 0;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.1rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .badge-info { background: #dbeafe; color: #1e40af; }
+    .badge-ok { background: #dcfce7; color: #166534; }
+
+    .diag {
+      border-left: 3px solid #d97706;
+      background: #fffbeb;
+      padding: 0.55rem 0.85rem;
+      margin: 0.5rem 0;
+      border-radius: 6px;
+      font-size: 0.875rem;
+    }
+    .diag.info { border-left-color: var(--accent); background: var(--accent-soft); }
+    .diag-detail { color: #475569; font-size: 0.82rem; margin-top: 0.2rem; }
+    .diag-option { margin-top: 0.25rem; font-size: 0.82rem; }
+
+    .assets-strip {
+      display: none;
+      margin: 0.75rem 0;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #f8fafc;
+    }
+    .assets-strip.visible { display: block; }
+    .assets-title { font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 0.5rem; }
+    .assets-grid { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .asset-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.5rem;
+      max-width: 240px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .asset-card img {
+      display: block;
+      max-width: 220px;
+      max-height: 110px;
+      object-fit: contain;
+      margin-bottom: 0.35rem;
+      border-radius: 4px;
+    }
+
+    pre {
+      background: var(--code-bg);
+      color: var(--code-ink);
+      padding: 1rem 1.15rem;
+      border-radius: 10px;
+      overflow: auto;
+      max-height: 60vh;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      margin: 0.75rem 0 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>docx2typst <span style="font-weight:400; color:#64748b;">WASM</span></h1>
+      <p class="tagline">Pure-Rust DOCX &rarr; clean, editable Typst converter running 100% client-side in WebAssembly.</p>
+    </div>
+    <a class="repo-link" href="https://github.com/artyomxyz/docx2typst" target="_blank" rel="noopener">GitHub Repo &rarr;</a>
+  </header>
+
+  <main class="panel">
+    <div class="samples" aria-label="Built-in sample DOCX files">
+      <span>Try a sample:</span>
+      <button class="sample-btn" data-sample="samples/quarterly-report.docx" data-name="quarterly-report.docx" disabled>Quarterly Report (TOC, table, chart)</button>
+      <button class="sample-btn" data-sample="samples/math-and-spec.docx" data-name="math-and-spec.docx" disabled>Math &amp; Spec (OMML, lists, bookmark)</button>
+      <button class="sample-btn" data-sample="samples/diagnostics-showcase.docx" data-name="diagnostics-showcase.docx" disabled>Diagnostics Showcase (WMF, cached fields)</button>
+    </div>
+
+    <div id="drop" class="drop" role="button" tabindex="0" aria-label="Drop a DOCX file here or click to choose one">
+      <strong>Drop any .docx here</strong> or click to browse <input id="file" type="file" accept=".docx" />
+    </div>
+
+    <div class="controls">
+      <label>Comments:
+        <select id="comments">
+          <option value="inline" selected>inline (with Typst options)</option>
+          <option value="summary">summary only</option>
+          <option value="none">none</option>
+        </select>
+      </label>
+      <label><input id="emitPageSetup" type="checkbox" checked /> Page setup</label>
+      <label><input id="emitTypography" type="checkbox" checked /> Typography</label>
+      <label>Asset dir: <input id="assetDir" type="text" value="assets" /></label>
+      <div class="actions">
+        <button id="copy" disabled>Copy Typst</button>
+        <button id="downloadTyp" disabled>Download .typ</button>
+        <button id="downloadZip" disabled>Download .zip</button>
+      </div>
+    </div>
+
+    <div id="error" class="error-banner" role="alert"></div>
+    <div id="status" class="meta-bar">Loading WASM module...</div>
+    <div id="metadata" class="meta-bar"></div>
+    <div id="diags"></div>
+    <div id="assetsStrip" class="assets-strip">
+      <div class="assets-title">Extracted Assets</div>
+      <div id="assetsGrid" class="assets-grid"></div>
+    </div>
+    <pre id="out">// Generated Typst will appear here...</pre>
+  </main>
+
+  <script type="module">
+    // Build first with: wasm-pack build crates/docx2typst-wasm --target web --out-dir demo/pkg --release
+    import init, { convertDocx, converterVersion } from "./pkg/docx2typst_wasm.js";
+
+    const status = document.getElementById("status");
+    const metadataEl = document.getElementById("metadata");
+    const errorEl = document.getElementById("error");
+    const out = document.getElementById("out");
+    const diags = document.getElementById("diags");
+    const assetsStrip = document.getElementById("assetsStrip");
+    const assetsGrid = document.getElementById("assetsGrid");
+    const fileInput = document.getElementById("file");
+    const drop = document.getElementById("drop");
+    const copyBtn = document.getElementById("copy");
+    const downloadTypBtn = document.getElementById("downloadTyp");
+    const downloadZipBtn = document.getElementById("downloadZip");
+    const commentsSel = document.getElementById("comments");
+    const emitPageSetupChk = document.getElementById("emitPageSetup");
+    const emitTypographyChk = document.getElementById("emitTypography");
+    const assetDirInput = document.getElementById("assetDir");
+    const sampleButtons = Array.from(document.querySelectorAll(".sample-btn"));
+
+    const textEncoder = new TextEncoder();
+    const CRC32_TABLE = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      CRC32_TABLE[i] = c >>> 0;
+    }
+
+    function crc32(bytes) {
+      let crc = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) {
+        crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xffffffff) >>> 0;
+    }
+
+    // Minimal zero-dependency STORE-only ZIP builder (UTF-8 filenames, standard CRC-32).
+    function buildStoreZip(entries) {
+      const prepared = entries.map(({ name, data }) => {
+        const nameBytes = textEncoder.encode(name);
+        return { nameBytes, data, crc: crc32(data), offset: 0 };
+      });
+      let offset = 0;
+      for (const e of prepared) {
+        e.offset = offset;
+        offset += 30 + e.nameBytes.length + e.data.length;
+      }
+      const cdOffset = offset;
+      let cdSize = 0;
+      for (const e of prepared) cdSize += 46 + e.nameBytes.length;
+
+      const buf = new Uint8Array(cdOffset + cdSize + 22);
+      const view = new DataView(buf.buffer);
+      let pos = 0;
+
+      for (const e of prepared) {
+        view.setUint32(pos, 0x04034b50, true);
+        view.setUint16(pos + 4, 20, true);
+        view.setUint16(pos + 6, 0x0800, true);
+        view.setUint16(pos + 8, 0, true);
+        view.setUint32(pos + 14, e.crc, true);
+        view.setUint32(pos + 18, e.data.length, true);
+        view.setUint32(pos + 22, e.data.length, true);
+        view.setUint16(pos + 26, e.nameBytes.length, true);
+        buf.set(e.nameBytes, pos + 30);
+        pos += 30 + e.nameBytes.length;
+        buf.set(e.data, pos);
+        pos += e.data.length;
+      }
+
+      for (const e of prepared) {
+        view.setUint32(pos, 0x02014b50, true);
+        view.setUint16(pos + 4, 20, true);
+        view.setUint16(pos + 6, 20, true);
+        view.setUint16(pos + 8, 0x0800, true);
+        view.setUint16(pos + 10, 0, true);
+        view.setUint32(pos + 16, e.crc, true);
+        view.setUint32(pos + 20, e.data.length, true);
+        view.setUint32(pos + 24, e.data.length, true);
+        view.setUint16(pos + 28, e.nameBytes.length, true);
+        view.setUint32(pos + 42, e.offset, true);
+        buf.set(e.nameBytes, pos + 46);
+        pos += 46 + e.nameBytes.length;
+      }
+
+      view.setUint32(pos, 0x06054b50, true);
+      view.setUint16(pos + 8, prepared.length, true);
+      view.setUint16(pos + 10, prepared.length, true);
+      view.setUint32(pos + 12, cdSize, true);
+      view.setUint32(pos + 16, cdOffset, true);
+      return buf;
+    }
+
+    function showError(msg) {
+      errorEl.textContent = msg;
+      errorEl.classList.add("visible");
+    }
+
+    function clearError() {
+      errorEl.textContent = "";
+      errorEl.classList.remove("visible");
+    }
+
+    function baseFileName(name) {
+      if (!name) return "document";
+      return name.replace(/\.docx$/i, "") || "document";
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function setOutputActionsEnabled(enabled) {
+      copyBtn.disabled = !enabled;
+      downloadTypBtn.disabled = !enabled;
+      downloadZipBtn.disabled = !enabled;
+    }
+
+    function setActiveSampleButton(activeBtn) {
+      for (const btn of sampleButtons) {
+        btn.classList.toggle("active", btn === activeBtn);
+      }
+    }
+
+    function renderMetadata(meta) {
+      metadataEl.replaceChildren();
+      if (!meta) return;
+      const parts = [
+        `v${meta.converter_version}`,
+        `Sections: ${meta.sections}`,
+        `Assets: ${meta.assets}`,
+        `Compat: ${meta.compatibility_mode}`,
+      ];
+      if (meta.default_font) parts.push(`Font: ${meta.default_font}`);
+      if (meta.default_lang) parts.push(`Lang: ${meta.default_lang}`);
+      parts.push(`Diagnostics: ${meta.diagnostic_count}`);
+      metadataEl.textContent = parts.join(" · ");
+    }
+
+    function renderDiagnostics(list) {
+      diags.replaceChildren();
+      for (const d of list) {
+        const card = document.createElement("div");
+        const sevClass = d.severity === "info" ? "info" : "warning";
+        card.className = `diag ${sevClass}`;
+
+        const header = document.createElement("div");
+        const codeEl = document.createElement("strong");
+        codeEl.textContent = `[${d.code}]`;
+        header.appendChild(codeEl);
+        const countSuffix = d.count > 1 ? ` (${d.count}x)` : "";
+        header.appendChild(document.createTextNode(`${countSuffix}: ${d.message}`));
+        card.appendChild(header);
+
+        if (d.detail) {
+          const detailEl = document.createElement("div");
+          detailEl.className = "diag-detail";
+          detailEl.textContent = `Detail: ${d.detail}`;
+          card.appendChild(detailEl);
+        }
+
+        if (d.typst_option) {
+          const optEl = document.createElement("div");
+          optEl.className = "diag-option";
+          const label = document.createElement("em");
+          label.textContent = "Option: ";
+          const code = document.createElement("code");
+          code.textContent = d.typst_option;
+          optEl.append(label, code);
+          card.appendChild(optEl);
+        }
+
+        diags.appendChild(card);
+      }
+    }
+
+    let assetObjectUrls = [];
+    function clearAssetPreviews() {
+      for (const url of assetObjectUrls) URL.revokeObjectURL(url);
+      assetObjectUrls = [];
+      assetsGrid.replaceChildren();
+      assetsStrip.classList.remove("visible");
+    }
+
+    function mimeTypeForAsset(name) {
+      const lower = name.toLowerCase();
+      if (lower.endsWith(".png")) return "image/png";
+      if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
+      if (lower.endsWith(".gif")) return "image/gif";
+      if (lower.endsWith(".webp")) return "image/webp";
+      if (lower.endsWith(".svg")) return "image/svg+xml";
+      return "application/octet-stream";
+    }
+
+    function toUint8Array(bytes) {
+      return bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    }
+
+    function renderAssets(assets) {
+      clearAssetPreviews();
+      const entries = Object.entries(assets || {});
+      if (entries.length === 0) return;
+
+      for (const [name, rawBytes] of entries) {
+        const bytes = toUint8Array(rawBytes);
+        const card = document.createElement("div");
+        card.className = "asset-card";
+        if (/\.(png|jpe?g|gif|webp|svg)$/i.test(name)) {
+          const url = URL.createObjectURL(new Blob([bytes], { type: mimeTypeForAsset(name) }));
+          assetObjectUrls.push(url);
+          const img = document.createElement("img");
+          img.src = url;
+          img.alt = name;
+          card.appendChild(img);
+        }
+        const caption = document.createElement("div");
+        caption.textContent = `${name} (${(bytes.length / 1024).toFixed(1)} KB)`;
+        card.appendChild(caption);
+        assetsGrid.appendChild(card);
+      }
+      assetsStrip.classList.add("visible");
+    }
+
+    let wasmReady = false;
+    let lastBytes = null;
+    let lastName = null;
+    let lastResult = null;
+    let lastAssetDir = "assets";
+
+    function run() {
+      if (!wasmReady || !lastBytes) return;
+      clearError();
+      const assetDir = assetDirInput.value.trim();
+      try {
+        const t0 = performance.now();
+        const res = convertDocx(lastBytes, {
+          comments: commentsSel.value,
+          sourceName: lastName,
+          emitPageSetup: emitPageSetupChk.checked,
+          emitTypography: emitTypographyChk.checked,
+          assetDir,
+        });
+        const ms = (performance.now() - t0).toFixed(1);
+        lastResult = res;
+        lastAssetDir = assetDir;
+
+        out.textContent = res.typst;
+        setOutputActionsEnabled(true);
+
+        const assetCount = Object.keys(res.assets || {}).length;
+        const diagList = res.diagnostics || [];
+        let warnCount = 0;
+        let infoCount = 0;
+        for (const d of diagList) {
+          if (d.severity === "warning") warnCount += d.count || 1;
+          else infoCount += d.count || 1;
+        }
+
+        status.replaceChildren();
+        status.appendChild(
+          document.createTextNode(
+            `Converted ${lastName || "document"} in ${ms} ms · ${res.typst.split("\n").length} lines · ${assetCount} asset${assetCount === 1 ? "" : "s"}`
+          )
+        );
+        if (warnCount === 0 && infoCount === 0) {
+          const badge = document.createElement("span");
+          badge.className = "badge badge-ok";
+          badge.textContent = "0 warnings";
+          status.appendChild(badge);
+        }
+        if (warnCount > 0) {
+          const badge = document.createElement("span");
+          badge.className = "badge badge-warn";
+          badge.textContent = `${warnCount} warning${warnCount === 1 ? "" : "s"}`;
+          status.appendChild(badge);
+        }
+        if (infoCount > 0) {
+          const badge = document.createElement("span");
+          badge.className = "badge badge-info";
+          badge.textContent = `${infoCount} info`;
+          status.appendChild(badge);
+        }
+
+        renderMetadata(res.metadata);
+        renderDiagnostics(diagList);
+        renderAssets(res.assets);
+      } catch (err) {
+        lastResult = null;
+        out.textContent = "// Conversion failed.";
+        diags.replaceChildren();
+        metadataEl.replaceChildren();
+        clearAssetPreviews();
+        setOutputActionsEnabled(false);
+        status.textContent = `Failed to convert ${lastName || "file"}`;
+        showError(`Conversion error: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+
+    async function handleFile(file) {
+      if (!file) return;
+      clearError();
+      setActiveSampleButton(null);
+      try {
+        lastName = file.name;
+        lastBytes = new Uint8Array(await file.arrayBuffer());
+        run();
+      } catch (err) {
+        lastBytes = null;
+        lastResult = null;
+        out.textContent = "// Could not read file.";
+        diags.replaceChildren();
+        metadataEl.replaceChildren();
+        clearAssetPreviews();
+        setOutputActionsEnabled(false);
+        showError(`Failed to read file: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+
+    async function loadSample(btn, { silent = false } = {}) {
+      if (!wasmReady) return;
+      const url = btn.dataset.sample;
+      const name = btn.dataset.name;
+      try {
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status} fetching ${url}`);
+        lastBytes = new Uint8Array(await resp.arrayBuffer());
+        lastName = name;
+        setActiveSampleButton(btn);
+        run();
+      } catch (err) {
+        if (!silent) {
+          showError(`Could not load sample ${name}: ${err instanceof Error ? err.message : String(err)}`);
+        }
+      }
+    }
+
+    for (const btn of sampleButtons) {
+      btn.addEventListener("click", () => loadSample(btn));
+    }
+
+    fileInput.addEventListener("change", e => {
+      const file = e.target.files[0];
+      e.target.value = "";
+      handleFile(file);
+    });
+    commentsSel.addEventListener("change", run);
+    emitPageSetupChk.addEventListener("change", run);
+    emitTypographyChk.addEventListener("change", run);
+    assetDirInput.addEventListener("change", run);
+
+    copyBtn.addEventListener("click", async () => {
+      if (!lastResult) return;
+      clearError();
+      try {
+        await navigator.clipboard.writeText(lastResult.typst);
+        const orig = copyBtn.textContent;
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => { copyBtn.textContent = orig; }, 1200);
+      } catch (err) {
+        showError(`Clipboard copy failed: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    });
+
+    downloadTypBtn.addEventListener("click", () => {
+      if (!lastResult) return;
+      const blob = new Blob([lastResult.typst], { type: "text/plain;charset=utf-8" });
+      triggerDownload(blob, `${baseFileName(lastName)}.typ`);
+    });
+
+    downloadZipBtn.addEventListener("click", () => {
+      if (!lastResult) return;
+      const base = baseFileName(lastName);
+      const entries = [{ name: `${base}.typ`, data: textEncoder.encode(lastResult.typst) }];
+      const dir = lastAssetDir.replace(/^\/+|\/+$/g, "");
+      for (const [assetName, assetBytes] of Object.entries(lastResult.assets || {})) {
+        const cleanName = assetName.replace(/^\/+/, "");
+        const zipPath = dir ? `${dir}/${cleanName}` : cleanName;
+        entries.push({ name: zipPath, data: toUint8Array(assetBytes) });
+      }
+      const zipBytes = buildStoreZip(entries);
+      const blob = new Blob([zipBytes], { type: "application/zip" });
+      triggerDownload(blob, `${base}.zip`);
+    });
+
+    drop.addEventListener("click", e => {
+      if (e.target !== fileInput) fileInput.click();
+    });
+    drop.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+    drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+    drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+    drop.addEventListener("drop", e => {
+      e.preventDefault();
+      drop.classList.remove("over");
+      handleFile(e.dataTransfer.files[0]);
+    });
+
+    try {
+      await init();
+      wasmReady = true;
+      for (const btn of sampleButtons) btn.disabled = false;
+      status.textContent = `Ready (v${converterVersion()})`;
+      if (sampleButtons.length > 0) {
+        await loadSample(sampleButtons[0], { silent: true });
+      }
+    } catch (err) {
+      status.textContent = "WASM initialization failed";
+      showError(`Failed to load WASM module: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+[package]
+name = "docx2typst-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "CLI for converting DOCX files to clean, idiomatic Typst"
+
+[[bin]]
+name = "docx2typst"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+docx2typst-core = { path = "../docx2typst-core" }
+rayon = "1"
+serde.workspace = true
+serde_json.workspace = true

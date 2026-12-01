@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Run Rust workspace tests
+        run: cargo test --locked --workspace
+
+      - name: Check WASM release build
+        run: cargo build --locked -p docx2typst-wasm --target wasm32-unknown-unknown --release
+
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Compile generated Typst fixtures
+        run: uv run crates/docx2typst-core/tests/compile_fixtures.py

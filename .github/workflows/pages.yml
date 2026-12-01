@@ -1,0 +1,61 @@
+name: Deploy WASM Demo to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: jetli/wasm-pack-action@v0.4.0
+        with:
+          version: latest
+
+      - name: Build WASM package
+        run: wasm-pack build crates/docx2typst-wasm --target web --out-dir "$GITHUB_WORKSPACE/crates/docx2typst-wasm/demo/pkg" --release
+
+      - name: Bundle demo site and sample DOCX files
+        run: |
+          mkdir -p _site/pkg _site/samples
+          touch _site/.nojekyll
+          cp crates/docx2typst-wasm/demo/index.html _site/
+          cp crates/docx2typst-wasm/demo/pkg/docx2typst_wasm.js _site/pkg/
+          cp crates/docx2typst-wasm/demo/pkg/docx2typst_wasm_bg.wasm _site/pkg/
+          cp examples/quarterly-report/quarterly-report.docx _site/samples/
+          cp examples/math-and-spec/math-and-spec.docx _site/samples/
+          cp examples/diagnostics-showcase/diagnostics-showcase.docx _site/samples/
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

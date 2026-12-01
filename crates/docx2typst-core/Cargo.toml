@@ -1,0 +1,13 @@
+[package]
+name = "docx2typst-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Pure-Rust, WASM-ready DOCX to idiomatic Typst converter core"
+
+[dependencies]
+roxmltree.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+unicode-script = "0.5"
+zip.workspace = true
