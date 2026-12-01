@@ -3,269 +3,367 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>docx2typst — Live Browser WASM Demo</title>
+  <title>docx2typst</title>
   <style>
     :root {
-      --bg: #f8fafc;
-      --card: #ffffff;
+      --bg: #ffffff;
+      --surface: #f8fafc;
       --ink: #0f172a;
-      --muted: #475569;
+      --muted: #64748b;
       --border: #e2e8f0;
-      --accent: #2563eb;
-      --accent-soft: #eff6ff;
+      --accent: #0f172a;
+      --link: #2563eb;
       --code-bg: #0f172a;
-      --code-ink: #f1f5f9;
+      --code-ink: #e2e8f0;
     }
     * { box-sizing: border-box; }
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      max-width: 1120px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      max-width: 860px;
       margin: 0 auto;
-      padding: 2rem 1.25rem 3rem;
+      padding: 2.75rem 1.25rem 4rem;
       color: var(--ink);
       background: var(--bg);
       line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
+
     header {
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: baseline;
-      gap: 0.5rem 1rem;
-      margin-bottom: 1.25rem;
+      gap: 1rem;
+      margin-bottom: 2rem;
     }
-    header h1 { margin: 0; font-size: 1.65rem; letter-spacing: -0.02em; }
-    header .tagline { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.95rem; }
-    .repo-link {
-      font-size: 0.875rem;
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
       font-weight: 600;
-      color: var(--accent);
+      letter-spacing: -0.02em;
+    }
+    header p {
+      margin: 0.25rem 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    header a {
+      color: var(--muted);
+      font-size: 0.85rem;
       text-decoration: none;
-      padding: 0.35rem 0.75rem;
-      border: 1px solid #bfdbfe;
-      border-radius: 6px;
-      background: var(--accent-soft);
+      white-space: nowrap;
     }
-    .repo-link:hover { background: #dbeafe; }
+    header a:hover { color: var(--ink); }
 
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.25rem;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    .drop {
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 1.35rem 1.25rem;
+      text-align: center;
+      cursor: pointer;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.9rem;
+      transition: border-color 0.15s, background 0.15s;
     }
+    .drop strong { color: var(--ink); font-weight: 500; }
+    .drop:hover, .drop.over { border-color: #94a3b8; background: #f1f5f9; }
+    .drop:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+    .drop input[type="file"] { display: none; }
+
     .samples {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.5rem;
-      margin-bottom: 1rem;
-      font-size: 0.875rem;
+      gap: 0.45rem;
+      margin-top: 0.85rem;
+      font-size: 0.82rem;
       color: var(--muted);
     }
     .sample-btn {
-      padding: 0.35rem 0.7rem;
-      border: 1px solid #cbd5e1;
-      border-radius: 999px;
+      padding: 0.3rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
       background: #fff;
       color: var(--ink);
-      font-size: 0.82rem;
-      font-weight: 500;
+      font-size: 0.8rem;
       cursor: pointer;
       transition: border-color 0.15s, background 0.15s, color 0.15s;
     }
-    .sample-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-    .sample-btn.active { border-color: var(--accent); background: var(--accent); color: #fff; }
-    .sample-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .sample-btn:hover:not(:disabled) { border-color: #94a3b8; }
+    .sample-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .sample-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .drop {
-      border: 2px dashed #cbd5e1;
-      border-radius: 10px;
-      padding: 1.5rem;
-      text-align: center;
-      cursor: pointer;
-      background: #f8fafc;
-      transition: border-color 0.15s, background 0.15s;
-      font-size: 0.95rem;
-    }
-    .drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
-    .drop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .drop input[type="file"] { margin-left: 0.5rem; font-size: 0.85rem; }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.65rem 1rem;
-      align-items: center;
-      margin: 1rem 0 0.75rem;
-    }
-    .controls label { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.875rem; color: var(--muted); }
-    .controls input[type="text"] {
-      width: 7.5rem;
-      padding: 0.3rem 0.5rem;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      font-size: 0.82rem;
-    }
-    .controls select, .controls button {
-      padding: 0.35rem 0.7rem;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      font-size: 0.82rem;
-      background: #fff;
-      color: var(--ink);
-    }
-    .controls button { cursor: pointer; font-weight: 500; }
-    .controls button:hover:not(:disabled) { background: #f1f5f9; border-color: #94a3b8; }
-    .controls button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .actions { display: inline-flex; gap: 0.45rem; margin-left: auto; flex-wrap: wrap; }
-
-    .error-banner {
-      display: none;
-      border-left: 4px solid #dc2626;
-      background: #fef2f2;
-      color: #991b1b;
-      padding: 0.75rem 1rem;
-      margin: 0.75rem 0;
-      border-radius: 6px;
-      font-size: 0.875rem;
-    }
-    .error-banner.visible { display: block; }
-    .meta-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem 0.85rem;
-      align-items: center;
-      color: var(--muted);
-      font-size: 0.82rem;
-      margin: 0.45rem 0;
-    }
-    .badge {
-      display: inline-block;
-      padding: 0.1rem 0.5rem;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 600;
-    }
-    .badge-warn { background: #fef3c7; color: #92400e; }
-    .badge-info { background: #dbeafe; color: #1e40af; }
-    .badge-ok { background: #dcfce7; color: #166534; }
-
-    .diag {
-      border-left: 3px solid #d97706;
-      background: #fffbeb;
-      padding: 0.55rem 0.85rem;
-      margin: 0.5rem 0;
-      border-radius: 6px;
-      font-size: 0.875rem;
-    }
-    .diag.info { border-left-color: var(--accent); background: var(--accent-soft); }
-    .diag-detail { color: #475569; font-size: 0.82rem; margin-top: 0.2rem; }
-    .diag-option { margin-top: 0.25rem; font-size: 0.82rem; }
-
-    .assets-strip {
-      display: none;
-      margin: 0.75rem 0;
-      padding: 0.75rem;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #f8fafc;
-    }
-    .assets-strip.visible { display: block; }
-    .assets-title { font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 0.5rem; }
-    .assets-grid { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-    .asset-card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 0.5rem;
-      max-width: 240px;
+    .attribution {
+      margin: 0.6rem 0 0;
       font-size: 0.78rem;
       color: var(--muted);
+      min-height: 1.2em;
+    }
+    .attribution a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+    .attribution a:hover { color: var(--ink); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1rem;
+      margin-top: 1.5rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .status {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .actions button {
+      padding: 0.32rem 0.68rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .actions button:hover:not(:disabled) { background: var(--surface); border-color: #cbd5e1; }
+    .actions button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .hidden { display: none !important; }
+
+    details.disclosure {
+      margin-top: 0.75rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    details.disclosure > summary {
+      cursor: pointer;
+      user-select: none;
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: var(--muted);
+    }
+    details.disclosure > summary::-webkit-details-marker { display: none; }
+    details.disclosure > summary::before {
+      content: "▸";
+      font-size: 0.72rem;
+      transition: transform 0.12s;
+    }
+    details.disclosure[open] > summary::before { transform: rotate(90deg); }
+    details.disclosure > summary:hover { color: var(--ink); }
+
+    .options-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      align-items: center;
+      margin-top: 0.65rem;
+      padding: 0.75rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+    .options-grid label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .options-grid select,
+    .options-grid input[type="text"] {
+      padding: 0.25rem 0.45rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.8rem;
+    }
+    .options-grid input[type="text"] { width: 6.5rem; }
+
+    .diag-list {
+      margin-top: 0.6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .diag {
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-left: 2.5px solid #d97706;
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.8rem;
+    }
+    .diag.info { border-left-color: var(--link); }
+    .diag-sub { color: var(--muted); margin-top: 0.15rem; font-size: 0.76rem; }
+    .diag code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.74rem;
+    }
+
+    .assets-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-top: 0.6rem;
+    }
+    .asset-card {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.45rem;
+      background: var(--surface);
+      font-size: 0.74rem;
+      color: var(--muted);
+      max-width: 210px;
     }
     .asset-card img {
       display: block;
-      max-width: 220px;
-      max-height: 110px;
+      max-width: 190px;
+      max-height: 84px;
       object-fit: contain;
-      margin-bottom: 0.35rem;
-      border-radius: 4px;
+      margin-bottom: 0.3rem;
+      border-radius: 3px;
+    }
+
+    .error {
+      margin-top: 0.85rem;
+      padding: 0.65rem 0.85rem;
+      border-left: 3px solid #dc2626;
+      background: #fef2f2;
+      color: #991b1b;
+      border-radius: 6px;
+      font-size: 0.82rem;
     }
 
     pre {
+      margin: 1rem 0 0;
+      padding: 1.15rem 1.25rem;
+      border-radius: 10px;
       background: var(--code-bg);
       color: var(--code-ink);
-      padding: 1rem 1.15rem;
-      border-radius: 10px;
       overflow: auto;
-      max-height: 60vh;
-      font-size: 0.82rem;
-      line-height: 1.5;
-      margin: 0.75rem 0 0;
+      max-height: 64vh;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      tab-size: 2;
     }
   </style>
 </head>
 <body>
   <header>
     <div>
-      <h1>docx2typst <span style="font-weight:400; color:#64748b;">WASM</span></h1>
-      <p class="tagline">Pure-Rust DOCX &rarr; clean, editable Typst converter running 100% client-side in WebAssembly.</p>
+      <h1>docx2typst</h1>
+      <p>Convert Microsoft Word <code>.docx</code> to clean Typst, 100% live in WebAssembly.</p>
     </div>
-    <a class="repo-link" href="https://github.com/artyomxyz/docx2typst" target="_blank" rel="noopener">GitHub Repo &rarr;</a>
+    <a href="https://github.com/artyomxyz/docx2typst" target="_blank" rel="noopener">GitHub &rarr;</a>
   </header>
 
-  <main class="panel">
-    <div class="samples" aria-label="Built-in sample DOCX files">
-      <span>Try a sample:</span>
-      <button class="sample-btn" data-sample="samples/quarterly-report.docx" data-name="quarterly-report.docx" disabled>Quarterly Report (TOC, table, chart)</button>
-      <button class="sample-btn" data-sample="samples/math-and-spec.docx" data-name="math-and-spec.docx" disabled>Math &amp; Spec (OMML, lists, bookmark)</button>
-      <button class="sample-btn" data-sample="samples/diagnostics-showcase.docx" data-name="diagnostics-showcase.docx" disabled>Diagnostics Showcase (WMF, cached fields)</button>
+  <main>
+    <div id="drop" class="drop" role="button" tabindex="0" aria-label="Drop a DOCX file here or click to browse">
+      <strong>Drop a .docx file</strong> or click to browse
+      <input id="file" type="file" accept=".docx" />
     </div>
 
-    <div id="drop" class="drop" role="button" tabindex="0" aria-label="Drop a DOCX file here or click to choose one">
-      <strong>Drop any .docx here</strong> or click to browse <input id="file" type="file" accept=".docx" />
+    <div class="samples" aria-label="Creative Commons sample documents">
+      <span>Samples:</span>
+      <button
+        class="sample-btn"
+        data-sample="samples/refuge4-climate-model.docx"
+        data-name="refuge4-climate-model.docx"
+        data-title="REFUGE4 Climate Model Documentation"
+        data-author="Tomi J. Lindroos (VTT)"
+        data-license="CC BY 4.0"
+        data-license-url="https://creativecommons.org/licenses/by/4.0/"
+        data-source-url="https://zenodo.org/records/18094765"
+        disabled
+      >Climate Model (CC BY 4.0)</button>
+      <button
+        class="sample-btn"
+        data-sample="samples/county-health-rankings-data.docx"
+        data-name="county-health-rankings-data.docx"
+        data-title="County Health Rankings Relational Data"
+        data-author="UW–Madison Population Health Institute"
+        data-license="CC BY 4.0"
+        data-license-url="https://creativecommons.org/licenses/by/4.0/"
+        data-source-url="https://zenodo.org/records/18332002"
+        disabled
+      >Health Data Report (CC BY 4.0)</button>
+      <button
+        class="sample-btn"
+        data-sample="samples/psu-academic-two-column.docx"
+        data-name="psu-academic-two-column.docx"
+        data-title="Academic Two-Column Journal Template"
+        data-author="Julian Luck (Penn State University Libraries)"
+        data-license="CC0 1.0"
+        data-license-url="https://creativecommons.org/publicdomain/zero/1.0/"
+        data-source-url="https://zenodo.org/records/15800622"
+        disabled
+      >Two-Column Paper (CC0)</button>
     </div>
+    <p id="attribution" class="attribution"></p>
 
-    <div class="controls">
-      <label>Comments:
-        <select id="comments">
-          <option value="inline" selected>inline (with Typst options)</option>
-          <option value="summary">summary only</option>
-          <option value="none">none</option>
-        </select>
-      </label>
-      <label><input id="emitPageSetup" type="checkbox" checked /> Page setup</label>
-      <label><input id="emitTypography" type="checkbox" checked /> Typography</label>
-      <label>Asset dir: <input id="assetDir" type="text" value="assets" /></label>
+    <div class="toolbar">
+      <div id="status" class="status">Loading WASM…</div>
       <div class="actions">
-        <button id="copy" disabled>Copy Typst</button>
+        <button id="copy" disabled>Copy</button>
         <button id="downloadTyp" disabled>Download .typ</button>
-        <button id="downloadZip" disabled>Download .zip</button>
+        <button id="downloadZip" class="hidden" disabled>Download .zip</button>
       </div>
     </div>
 
-    <div id="error" class="error-banner" role="alert"></div>
-    <div id="status" class="meta-bar">Loading WASM module...</div>
-    <div id="metadata" class="meta-bar"></div>
-    <div id="diags"></div>
-    <div id="assetsStrip" class="assets-strip">
-      <div class="assets-title">Extracted Assets</div>
+    <details class="disclosure">
+      <summary>Options</summary>
+      <div class="options-grid">
+        <label>Comments
+          <select id="comments">
+            <option value="inline" selected>inline</option>
+            <option value="summary">summary</option>
+            <option value="none">none</option>
+          </select>
+        </label>
+        <label><input id="emitPageSetup" type="checkbox" checked /> Page setup</label>
+        <label><input id="emitTypography" type="checkbox" checked /> Typography</label>
+        <label>Asset dir <input id="assetDir" type="text" value="assets" /></label>
+      </div>
+    </details>
+
+    <div id="error" class="error hidden" role="alert"></div>
+
+    <details id="diagsWrap" class="disclosure hidden">
+      <summary id="diagsSummary">Notes</summary>
+      <div id="diags" class="diag-list"></div>
+    </details>
+
+    <details id="assetsWrap" class="disclosure hidden">
+      <summary id="assetsSummary">Assets</summary>
       <div id="assetsGrid" class="assets-grid"></div>
-    </div>
-    <pre id="out">// Generated Typst will appear here...</pre>
+    </details>
+
+    <pre id="out">// Drop a .docx or pick a sample above…</pre>
   </main>
 
   <script type="module">
-    // Build first with: wasm-pack build crates/docx2typst-wasm --target web --out-dir demo/pkg --release
     import init, { convertDocx, converterVersion } from "./pkg/docx2typst_wasm.js";
 
     const status = document.getElementById("status");
-    const metadataEl = document.getElementById("metadata");
+    const attribution = document.getElementById("attribution");
     const errorEl = document.getElementById("error");
     const out = document.getElementById("out");
+    const diagsWrap = document.getElementById("diagsWrap");
+    const diagsSummary = document.getElementById("diagsSummary");
     const diags = document.getElementById("diags");
-    const assetsStrip = document.getElementById("assetsStrip");
+    const assetsWrap = document.getElementById("assetsWrap");
+    const assetsSummary = document.getElementById("assetsSummary");
     const assetsGrid = document.getElementById("assetsGrid");
     const fileInput = document.getElementById("file");
     const drop = document.getElementById("drop");
@@ -294,7 +392,6 @@
       return (crc ^ 0xffffffff) >>> 0;
     }
 
-    // Minimal zero-dependency STORE-only ZIP builder (UTF-8 filenames, standard CRC-32).
     function buildStoreZip(entries) {
       const prepared = entries.map(({ name, data }) => {
         const nameBytes = textEncoder.encode(name);
@@ -353,12 +450,12 @@
 
     function showError(msg) {
       errorEl.textContent = msg;
-      errorEl.classList.add("visible");
+      errorEl.classList.remove("hidden");
     }
 
     function clearError() {
       errorEl.textContent = "";
-      errorEl.classList.remove("visible");
+      errorEl.classList.add("hidden");
     }
 
     function baseFileName(name) {
@@ -377,68 +474,75 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    function setOutputActionsEnabled(enabled) {
+    function setOutputActionsEnabled(enabled, assetCount = 0) {
       copyBtn.disabled = !enabled;
       downloadTypBtn.disabled = !enabled;
-      downloadZipBtn.disabled = !enabled;
+      const showZip = enabled && assetCount > 0;
+      downloadZipBtn.classList.toggle("hidden", !showZip);
+      downloadZipBtn.disabled = !showZip;
     }
 
-    function setActiveSampleButton(activeBtn) {
-      for (const btn of sampleButtons) {
-        btn.classList.toggle("active", btn === activeBtn);
-      }
-    }
+    function setActiveSample(btn) {
+      for (const b of sampleButtons) b.classList.toggle("active", b === btn);
+      attribution.replaceChildren();
+      if (!btn) return;
+      const { title, author, license, licenseUrl, sourceUrl, sample, name } = btn.dataset;
+      const sourceLink = document.createElement("a");
+      sourceLink.href = sourceUrl;
+      sourceLink.target = "_blank";
+      sourceLink.rel = "noopener";
+      sourceLink.textContent = title;
 
-    function renderMetadata(meta) {
-      metadataEl.replaceChildren();
-      if (!meta) return;
-      const parts = [
-        `v${meta.converter_version}`,
-        `Sections: ${meta.sections}`,
-        `Assets: ${meta.assets}`,
-        `Compat: ${meta.compatibility_mode}`,
-      ];
-      if (meta.default_font) parts.push(`Font: ${meta.default_font}`);
-      if (meta.default_lang) parts.push(`Lang: ${meta.default_lang}`);
-      parts.push(`Diagnostics: ${meta.diagnostic_count}`);
-      metadataEl.textContent = parts.join(" · ");
+      const licLink = document.createElement("a");
+      licLink.href = licenseUrl;
+      licLink.target = "_blank";
+      licLink.rel = "noopener";
+      licLink.textContent = license;
+
+      const dlLink = document.createElement("a");
+      dlLink.href = sample;
+      dlLink.download = name;
+      dlLink.textContent = "Original .docx";
+
+      attribution.append(
+        sourceLink,
+        document.createTextNode(` · ${author} · `),
+        licLink,
+        document.createTextNode(" · "),
+        dlLink
+      );
     }
 
     function renderDiagnostics(list) {
       diags.replaceChildren();
+      if (!list || list.length === 0) {
+        diagsWrap.classList.add("hidden");
+        diagsWrap.open = false;
+        return;
+      }
+      const total = list.reduce((sum, d) => sum + (d.count || 1), 0);
+      diagsSummary.textContent =
+        list.length === total
+          ? `${total} diagnostic note${total === 1 ? "" : "s"}`
+          : `${list.length} diagnostic notes (${total} total)`;
       for (const d of list) {
         const card = document.createElement("div");
-        const sevClass = d.severity === "info" ? "info" : "warning";
-        card.className = `diag ${sevClass}`;
-
+        card.className = `diag ${d.severity === "info" ? "info" : "warning"}`;
         const header = document.createElement("div");
-        const codeEl = document.createElement("strong");
-        codeEl.textContent = `[${d.code}]`;
-        header.appendChild(codeEl);
-        const countSuffix = d.count > 1 ? ` (${d.count}x)` : "";
-        header.appendChild(document.createTextNode(`${countSuffix}: ${d.message}`));
+        const codeEl = document.createElement("code");
+        codeEl.textContent = d.code;
+        const suffix = d.count > 1 ? ` (${d.count}×)` : "";
+        header.append(codeEl, document.createTextNode(`${suffix} — ${d.message}`));
         card.appendChild(header);
-
-        if (d.detail) {
-          const detailEl = document.createElement("div");
-          detailEl.className = "diag-detail";
-          detailEl.textContent = `Detail: ${d.detail}`;
-          card.appendChild(detailEl);
-        }
-
         if (d.typst_option) {
-          const optEl = document.createElement("div");
-          optEl.className = "diag-option";
-          const label = document.createElement("em");
-          label.textContent = "Option: ";
-          const code = document.createElement("code");
-          code.textContent = d.typst_option;
-          optEl.append(label, code);
-          card.appendChild(optEl);
+          const opt = document.createElement("div");
+          opt.className = "diag-sub";
+          opt.textContent = `Option: ${d.typst_option}`;
+          card.appendChild(opt);
         }
-
         diags.appendChild(card);
       }
+      diagsWrap.classList.remove("hidden");
     }
 
     let assetObjectUrls = [];
@@ -446,7 +550,8 @@
       for (const url of assetObjectUrls) URL.revokeObjectURL(url);
       assetObjectUrls = [];
       assetsGrid.replaceChildren();
-      assetsStrip.classList.remove("visible");
+      assetsWrap.classList.add("hidden");
+      assetsWrap.open = false;
     }
 
     function mimeTypeForAsset(name) {
@@ -467,7 +572,7 @@
       clearAssetPreviews();
       const entries = Object.entries(assets || {});
       if (entries.length === 0) return;
-
+      assetsSummary.textContent = `${entries.length} extracted asset${entries.length === 1 ? "" : "s"}`;
       for (const [name, rawBytes] of entries) {
         const bytes = toUint8Array(rawBytes);
         const card = document.createElement("div");
@@ -485,10 +590,11 @@
         card.appendChild(caption);
         assetsGrid.appendChild(card);
       }
-      assetsStrip.classList.add("visible");
+      assetsWrap.classList.remove("hidden");
     }
 
     let wasmReady = false;
+    let loadSeq = 0;
     let lastBytes = null;
     let lastName = null;
     let lastResult = null;
@@ -511,92 +617,73 @@
         lastResult = res;
         lastAssetDir = assetDir;
 
-        out.textContent = res.typst;
-        setOutputActionsEnabled(true);
-
         const assetCount = Object.keys(res.assets || {}).length;
-        const diagList = res.diagnostics || [];
-        let warnCount = 0;
-        let infoCount = 0;
-        for (const d of diagList) {
-          if (d.severity === "warning") warnCount += d.count || 1;
-          else infoCount += d.count || 1;
-        }
+        const lines = res.typst.split("\n").length;
+        out.textContent = res.typst;
+        setOutputActionsEnabled(true, assetCount);
 
-        status.replaceChildren();
-        status.appendChild(
-          document.createTextNode(
-            `Converted ${lastName || "document"} in ${ms} ms · ${res.typst.split("\n").length} lines · ${assetCount} asset${assetCount === 1 ? "" : "s"}`
-          )
-        );
-        if (warnCount === 0 && infoCount === 0) {
-          const badge = document.createElement("span");
-          badge.className = "badge badge-ok";
-          badge.textContent = "0 warnings";
-          status.appendChild(badge);
-        }
-        if (warnCount > 0) {
-          const badge = document.createElement("span");
-          badge.className = "badge badge-warn";
-          badge.textContent = `${warnCount} warning${warnCount === 1 ? "" : "s"}`;
-          status.appendChild(badge);
-        }
-        if (infoCount > 0) {
-          const badge = document.createElement("span");
-          badge.className = "badge badge-info";
-          badge.textContent = `${infoCount} info`;
-          status.appendChild(badge);
-        }
+        const parts = [lastName || "document", `${ms} ms`, `${lines} lines`];
+        if (assetCount > 0) parts.push(`${assetCount} asset${assetCount === 1 ? "" : "s"}`);
+        status.textContent = parts.join(" · ");
 
-        renderMetadata(res.metadata);
-        renderDiagnostics(diagList);
+        renderDiagnostics(res.diagnostics || []);
         renderAssets(res.assets);
       } catch (err) {
         lastResult = null;
         out.textContent = "// Conversion failed.";
-        diags.replaceChildren();
-        metadataEl.replaceChildren();
+        renderDiagnostics([]);
         clearAssetPreviews();
-        setOutputActionsEnabled(false);
-        status.textContent = `Failed to convert ${lastName || "file"}`;
-        showError(`Conversion error: ${err instanceof Error ? err.message : String(err)}`);
+        setOutputActionsEnabled(false, 0);
+        status.textContent = `Failed · ${lastName || "file"}`;
+        showError(err instanceof Error ? err.message : String(err));
       }
     }
 
     async function handleFile(file) {
       if (!file) return;
+      const seq = ++loadSeq;
       clearError();
-      setActiveSampleButton(null);
+      setActiveSample(null);
       try {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        if (seq !== loadSeq) return;
         lastName = file.name;
-        lastBytes = new Uint8Array(await file.arrayBuffer());
+        lastBytes = bytes;
         run();
       } catch (err) {
+        if (seq !== loadSeq) return;
         lastBytes = null;
         lastResult = null;
         out.textContent = "// Could not read file.";
-        diags.replaceChildren();
-        metadataEl.replaceChildren();
+        renderDiagnostics([]);
         clearAssetPreviews();
-        setOutputActionsEnabled(false);
-        showError(`Failed to read file: ${err instanceof Error ? err.message : String(err)}`);
+        setOutputActionsEnabled(false, 0);
+        showError(err instanceof Error ? err.message : String(err));
       }
     }
 
     async function loadSample(btn, { silent = false } = {}) {
       if (!wasmReady) return;
+      const seq = ++loadSeq;
       const url = btn.dataset.sample;
       const name = btn.dataset.name;
+      status.textContent = `Converting ${name}…`;
       try {
         const resp = await fetch(url);
         if (!resp.ok) throw new Error(`HTTP ${resp.status} fetching ${url}`);
-        lastBytes = new Uint8Array(await resp.arrayBuffer());
+        const bytes = new Uint8Array(await resp.arrayBuffer());
+        if (seq !== loadSeq) return;
+        lastBytes = bytes;
         lastName = name;
-        setActiveSampleButton(btn);
+        setActiveSample(btn);
         run();
       } catch (err) {
-        if (!silent) {
-          showError(`Could not load sample ${name}: ${err instanceof Error ? err.message : String(err)}`);
+        if (seq !== loadSeq) return;
+        if (silent) {
+          status.textContent = `Ready · v${converterVersion()}`;
+        } else {
+          status.textContent = `Failed · ${name}`;
+          showError(`Could not load ${name}: ${err instanceof Error ? err.message : String(err)}`);
         }
       }
     }
@@ -621,10 +708,10 @@
       try {
         await navigator.clipboard.writeText(lastResult.typst);
         const orig = copyBtn.textContent;
-        copyBtn.textContent = "Copied!";
+        copyBtn.textContent = "Copied";
         setTimeout(() => { copyBtn.textContent = orig; }, 1200);
       } catch (err) {
-        showError(`Clipboard copy failed: ${err instanceof Error ? err.message : String(err)}`);
+        showError(`Copy failed: ${err instanceof Error ? err.message : String(err)}`);
       }
     });
 
@@ -645,8 +732,7 @@
         entries.push({ name: zipPath, data: toUint8Array(assetBytes) });
       }
       const zipBytes = buildStoreZip(entries);
-      const blob = new Blob([zipBytes], { type: "application/zip" });
-      triggerDownload(blob, `${base}.zip`);
+      triggerDownload(new Blob([zipBytes], { type: "application/zip" }), `${base}.zip`);
     });
 
     drop.addEventListener("click", e => {
@@ -670,13 +756,13 @@
       await init();
       wasmReady = true;
       for (const btn of sampleButtons) btn.disabled = false;
-      status.textContent = `Ready (v${converterVersion()})`;
+      status.textContent = `Ready · v${converterVersion()}`;
       if (sampleButtons.length > 0) {
         await loadSample(sampleButtons[0], { silent: true });
       }
     } catch (err) {
-      status.textContent = "WASM initialization failed";
-      showError(`Failed to load WASM module: ${err instanceof Error ? err.message : String(err)}`);
+      status.textContent = "WASM failed to load";
+      showError(err instanceof Error ? err.message : String(err));
     }
   </script>
 </body>

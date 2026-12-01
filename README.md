@@ -7,51 +7,21 @@ A standalone, pure-Rust **DOCX → clean, idiomatic Typst** converter built **WA
 ## Design Philosophy
 
 - **Clean, editable Typst over Word-emulation hacks:** Emits standard native Typst (`= Heading`, `- item`, `+ item`, `#table(...)`, `#footnote[...]`, native math, minimal `#set` rules) without runtime shims or font-metric hacks.
-- **Live tables of contents:** Word TOC fields based on heading levels or named paragraph styles become real Typst `#outline()` blocks with linked entries and live page numbers. Unsupported scopes (like bookmark-scoped TOCs) preserve cached entries and emit a clear diagnostic.
+- **Live tables of contents:** Word TOC fields based on heading levels or named paragraph styles become real Typst `#outline()` blocks with linked entries and live page numbers. Unsupported scopes preserve cached entries and emit a clear diagnostic.
 - **Zero silent drops:** Whenever a Word feature is unsupported or approximated (WMF/EMF metafiles, cached dynamic fields, floating wrap contours, unequal column widths, etc.), `docx2typst` emits both a structured `Diagnostic` and an inline `// [docx]` comment with concrete Typst options right above the affected element.
 - **WASM-first core:** `docx2typst-core` operates strictly on `&[u8]` in memory and returns `{ typst, assets, diagnostics, metadata }` with zero filesystem or subprocess dependencies.
 
-## Examples & Demos
+## Creative Commons Demo Documents
 
-All three sample `.docx` files under [`examples/`](examples/) are bundled into the [live WASM demo](https://artyomxyz.github.io/docx2typst/) and compiled directly with Typst (`typst==0.15.2`).
+The [`examples/`](examples/) directory ships three unmodified, real-world Microsoft Word `.docx` documents under open Creative Commons licenses. No pre-converted `.typ` outputs are stored in this repository — the [live WASM demo](https://artyomxyz.github.io/docx2typst/) fetches these raw `.docx` files and converts them live in your browser using `docx2typst-wasm`.
 
-### 1. Quarterly Report (Live TOC, Styled Table, Chart & Footnote)
+| Sample | Original Document & Author | Features Exercised | License |
+| --- | --- | --- | --- |
+| [`refuge4-climate-model.docx`](examples/refuge4-climate-model.docx) | *REFUGE4 – A simplified climate model*, Tomi J. Lindroos (VTT Finland) · [Zenodo](https://zenodo.org/records/18094765) | Live `#outline()` TOC, 58 OMML equations, 9 tables, footnotes, WMF & field diagnostics | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [`county-health-rankings-data.docx`](examples/county-health-rankings-data.docx) | *County Health Rankings & Roadmaps Relational Data*, UW–Madison Population Health Institute · [Zenodo](https://zenodo.org/records/18332002) | 13 structured tables, extracted PNG header/footer assets, nested lists, styled headings | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [`psu-academic-two-column.docx`](examples/psu-academic-two-column.docx) | *Open Publishing Journal Article Template: Academic Two Column*, Julian Luck (Penn State University Libraries) · [Zenodo](https://zenodo.org/records/15800622) | Two-column `#columns(2)` layout, footnotes, odd/even headers & footers, layout diagnostics | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 
-Source: [`examples/quarterly-report/quarterly-report.docx`](examples/quarterly-report/quarterly-report.docx) → Generated Typst: [`quarterly-report.typ`](examples/quarterly-report/quarterly-report.typ)
-
-<p align="center">
-  <img src="examples/quarterly-report/preview-p1.png" alt="Rendered Typst output of quarterly-report.docx" width="540" />
-</p>
-
-### 2. Math & Engineering Spec (Native OMML Equations, Nested Lists & Bookmarks)
-
-Source: [`examples/math-and-spec/math-and-spec.docx`](examples/math-and-spec/math-and-spec.docx) → Generated Typst: [`math-and-spec.typ`](examples/math-and-spec/math-and-spec.typ)
-
-```typst
-Given observed values $x_i$ and weights $w_i$, the weighted root-mean-square error is computed as:
-
-$ E = sqrt(frac(sum_(i = 1)^N w_i times (x_i - y_i)^2, sum_(i = 1)^N w_i)) $
-```
-
-<p align="center">
-  <img src="examples/math-and-spec/preview-p1.png" alt="Rendered Typst output of math-and-spec.docx" width="540" />
-</p>
-
-### 3. Diagnostics Showcase (Zero Silent Drops)
-
-Source: [`examples/diagnostics-showcase/diagnostics-showcase.docx`](examples/diagnostics-showcase/diagnostics-showcase.docx) → Generated Typst: [`diagnostics-showcase.typ`](examples/diagnostics-showcase/diagnostics-showcase.typ) · JSON report: [`diagnostics-showcase.report.json`](examples/diagnostics-showcase/diagnostics-showcase.report.json)
-
-```typst
-// [docx] Word Table of Contents (TOC) field rendered as static cached text. (TOC \b "appendix_scope" \o "1-2")
-// Option: Replace the static list with `#outline()` for an automatic, live Typst table of contents.
-
-Appendix A — Legacy Schemas .... 4
-
-= 2\. Legacy Windows Metafile (WMF)
-
-// [docx] Legacy Windows metafile (WMF/EMF) image is unsupported in pure Typst/WASM and was omitted. (legacy-diagram.wmf)
-// Option: Convert the WMF/EMF file externally to SVG or PNG, then insert `#image("assets/<name>.svg")`.
-```
+See [`examples/ATTRIBUTION.md`](examples/ATTRIBUTION.md) for full provenance, DOIs, and checksums.
 
 ## Workspace Crates
 
@@ -59,13 +29,13 @@ Appendix A — Legacy Schemas .... 4
 | --- | --- |
 | `crates/docx2typst-core` | Pure-Rust, `wasm32-unknown-unknown`-compatible converter library |
 | `crates/docx2typst-cli` | Fast native CLI (`convert` and parallel `batch` commands) |
-| `crates/docx2typst-wasm` | `wasm-bindgen` browser bindings + drag-and-drop `demo/index.html` |
+| `crates/docx2typst-wasm` | `wasm-bindgen` browser bindings + minimal drag-and-drop `demo/index.html` |
 
 ## Quick Start
 
 ### CLI
 ```bash
-cargo run --release -p docx2typst-cli -- convert examples/quarterly-report/quarterly-report.docx -o output.typ --comments inline
+cargo run --release -p docx2typst-cli -- convert examples/refuge4-climate-model.docx -o output.typ --comments inline
 ```
 
 Comment modes:
@@ -110,4 +80,4 @@ uv run crates/docx2typst-core/tests/compile_fixtures.py
 
 ## License
 
-Dual-licensed under MIT (`LICENSE-MIT`) or Apache-2.0.
+Dual-licensed under MIT (`LICENSE-MIT`) or Apache-2.0. Sample documents in [`examples/`](examples/) retain their respective Creative Commons licenses (see [`examples/ATTRIBUTION.md`](examples/ATTRIBUTION.md)).

@@ -45,9 +45,9 @@ jobs:
           cp crates/docx2typst-wasm/demo/index.html _site/
           cp crates/docx2typst-wasm/demo/pkg/docx2typst_wasm.js _site/pkg/
           cp crates/docx2typst-wasm/demo/pkg/docx2typst_wasm_bg.wasm _site/pkg/
-          cp examples/quarterly-report/quarterly-report.docx _site/samples/
-          cp examples/math-and-spec/math-and-spec.docx _site/samples/
-          cp examples/diagnostics-showcase/diagnostics-showcase.docx _site/samples/
+          cp examples/refuge4-climate-model.docx _site/samples/
+          cp examples/county-health-rankings-data.docx _site/samples/
+          cp examples/psu-academic-two-column.docx _site/samples/
 
       - uses: actions/configure-pages@v5
 
