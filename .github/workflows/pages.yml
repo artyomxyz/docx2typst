@@ -38,9 +38,9 @@ jobs:
       - name: Build WASM package
         run: wasm-pack build crates/docx2typst-wasm --target web --out-dir "$GITHUB_WORKSPACE/crates/docx2typst-wasm/demo/pkg" --release
 
-      - name: Bundle demo site and sample DOCX files
+      - name: Bundle demo site, Typst WASM, and sample DOCX files
         run: |
-          mkdir -p _site/pkg _site/samples
+          mkdir -p _site/pkg _site/samples _site/vendor/typst
           touch _site/.nojekyll
           cp crates/docx2typst-wasm/demo/index.html _site/
           cp crates/docx2typst-wasm/demo/pkg/docx2typst_wasm.js _site/pkg/
@@ -48,6 +48,14 @@ jobs:
           cp examples/refuge4-climate-model.docx _site/samples/
           cp examples/county-health-rankings-data.docx _site/samples/
           cp examples/psu-academic-two-column.docx _site/samples/
+          TYPST_TS_VERSION="0.7.0"
+          curl -fsSL "https://cdn.jsdelivr.net/npm/@myriaddreamin/typst.ts@${TYPST_TS_VERSION}/dist/esm/contrib/all-in-one-lite.bundle.js" \
+            -o _site/vendor/typst/all-in-one-lite.bundle.js
+          curl -fsSL "https://cdn.jsdelivr.net/npm/@myriaddreamin/typst-ts-web-compiler@${TYPST_TS_VERSION}/pkg/typst_ts_web_compiler_bg.wasm" \
+            -o _site/vendor/typst/typst_ts_web_compiler_bg.wasm
+          curl -fsSL "https://cdn.jsdelivr.net/npm/@myriaddreamin/typst-ts-renderer@${TYPST_TS_VERSION}/pkg/typst_ts_renderer_bg.wasm" \
+            -o _site/vendor/typst/typst_ts_renderer_bg.wasm
+          ls -lh _site/vendor/typst/ _site/samples/ _site/pkg/
 
       - uses: actions/configure-pages@v5
 

@@ -13,7 +13,7 @@ A standalone, pure-Rust **DOCX → clean, idiomatic Typst** converter built **WA
 
 ## Creative Commons Demo Documents
 
-The [`examples/`](examples/) directory ships three unmodified, real-world Microsoft Word `.docx` documents under open Creative Commons licenses. No pre-converted `.typ` outputs are stored in this repository — the [live WASM demo](https://artyomxyz.github.io/docx2typst/) fetches these raw `.docx` files and converts them live in your browser using `docx2typst-wasm`.
+The [`examples/`](examples/) directory ships three unmodified, real-world Microsoft Word `.docx` documents under open Creative Commons licenses. No pre-converted `.typ` outputs are stored in this repository — the [live WASM demo](https://artyomxyz.github.io/docx2typst/) fetches these raw `.docx` files, converts them live in WebAssembly via `docx2typst-wasm`, and renders a live document preview in-browser via Typst WASM (`@myriaddreamin/typst.ts`).
 
 | Sample | Original Document & Author | Features Exercised | License |
 | --- | --- | --- | --- |

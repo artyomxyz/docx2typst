@@ -19,9 +19,9 @@
     * { box-sizing: border-box; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-      max-width: 860px;
+      max-width: 1220px;
       margin: 0 auto;
-      padding: 2.75rem 1.25rem 4rem;
+      padding: 2.25rem 1.25rem 3.5rem;
       color: var(--ink);
       background: var(--bg);
       line-height: 1.5;
@@ -33,7 +33,7 @@
       justify-content: space-between;
       align-items: baseline;
       gap: 1rem;
-      margin-bottom: 2rem;
+      margin-bottom: 1.75rem;
     }
     header h1 {
       margin: 0;
@@ -42,7 +42,7 @@
       letter-spacing: -0.02em;
     }
     header p {
-      margin: 0.25rem 0 0;
+      margin: 0.2rem 0 0;
       color: var(--muted);
       font-size: 0.9rem;
     }
@@ -57,7 +57,7 @@
     .drop {
       border: 1.5px dashed #cbd5e1;
       border-radius: 10px;
-      padding: 1.35rem 1.25rem;
+      padding: 1.15rem 1.25rem;
       text-align: center;
       cursor: pointer;
       background: var(--surface);
@@ -75,7 +75,7 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 0.45rem;
-      margin-top: 0.85rem;
+      margin-top: 0.8rem;
       font-size: 0.82rem;
       color: var(--muted);
     }
@@ -94,7 +94,7 @@
     .sample-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .attribution {
-      margin: 0.6rem 0 0;
+      margin: 0.55rem 0 0;
       font-size: 0.78rem;
       color: var(--muted);
       min-height: 1.2em;
@@ -108,8 +108,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.75rem 1rem;
-      margin-top: 1.5rem;
-      padding-bottom: 0.75rem;
+      margin-top: 1.35rem;
+      padding-bottom: 0.7rem;
       border-bottom: 1px solid var(--border);
     }
     .status {
@@ -136,10 +136,19 @@
     .actions button:disabled { opacity: 0.4; cursor: not-allowed; }
     .hidden { display: none !important; }
 
+    .disclosures {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      align-items: flex-start;
+      margin-top: 0.7rem;
+    }
     details.disclosure {
-      margin-top: 0.75rem;
       font-size: 0.82rem;
       color: var(--muted);
+    }
+    details.disclosure[open] {
+      flex-basis: 100%;
     }
     details.disclosure > summary {
       cursor: pointer;
@@ -164,8 +173,8 @@
       flex-wrap: wrap;
       gap: 0.75rem 1.25rem;
       align-items: center;
-      margin-top: 0.65rem;
-      padding: 0.75rem 0.9rem;
+      margin-top: 0.55rem;
+      padding: 0.7rem 0.9rem;
       border: 1px solid var(--border);
       border-radius: 8px;
       background: var(--surface);
@@ -189,13 +198,13 @@
     .options-grid input[type="text"] { width: 6.5rem; }
 
     .diag-list {
-      margin-top: 0.6rem;
+      margin-top: 0.55rem;
       display: flex;
       flex-direction: column;
       gap: 0.45rem;
     }
     .diag {
-      padding: 0.55rem 0.75rem;
+      padding: 0.5rem 0.75rem;
       border: 1px solid var(--border);
       border-left: 2.5px solid #d97706;
       border-radius: 6px;
@@ -214,7 +223,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 0.65rem;
-      margin-top: 0.6rem;
+      margin-top: 0.55rem;
     }
     .asset-card {
       border: 1px solid var(--border);
@@ -235,8 +244,8 @@
     }
 
     .error {
-      margin-top: 0.85rem;
-      padding: 0.65rem 0.85rem;
+      margin-top: 0.8rem;
+      padding: 0.6rem 0.85rem;
       border-left: 3px solid #dc2626;
       background: #fef2f2;
       color: #991b1b;
@@ -244,18 +253,102 @@
       font-size: 0.82rem;
     }
 
-    pre {
-      margin: 1rem 0 0;
-      padding: 1.15rem 1.25rem;
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 1.15rem;
+      margin-top: 1rem;
+    }
+    @media (max-width: 900px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
       border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .pane-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .pane-head strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+    .pane-meta {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    pre#out {
+      margin: 0;
+      padding: 1rem 1.1rem;
       background: var(--code-bg);
       color: var(--code-ink);
       overflow: auto;
-      max-height: 64vh;
+      height: 66vh;
+      min-height: 420px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       line-height: 1.55;
       tab-size: 2;
+    }
+
+    .preview-body {
+      background: #f1f5f9;
+      padding: 1rem;
+      overflow: auto;
+      height: 66vh;
+      min-height: 420px;
+    }
+    .preview-body svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 4px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+    .preview-placeholder {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 0.45rem;
+      color: var(--muted);
+      font-size: 0.84rem;
+      padding: 1.5rem;
+    }
+    .preview-placeholder pre {
+      margin: 0.35rem 0 0;
+      padding: 0.6rem 0.8rem;
+      max-width: 100%;
+      overflow: auto;
+      text-align: left;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: #991b1b;
+      font-size: 0.74rem;
+      white-space: pre-wrap;
     }
   </style>
 </head>
@@ -263,7 +356,7 @@
   <header>
     <div>
       <h1>docx2typst</h1>
-      <p>Convert Microsoft Word <code>.docx</code> to clean Typst, 100% live in WebAssembly.</p>
+      <p>Convert Word <code>.docx</code> to clean Typst and preview it live — 100% client-side in WebAssembly.</p>
     </div>
     <a href="https://github.com/artyomxyz/docx2typst" target="_blank" rel="noopener">GitHub &rarr;</a>
   </header>
@@ -321,44 +414,73 @@
       </div>
     </div>
 
-    <details class="disclosure">
-      <summary>Options</summary>
-      <div class="options-grid">
-        <label>Comments
-          <select id="comments">
-            <option value="inline" selected>inline</option>
-            <option value="summary">summary</option>
-            <option value="none">none</option>
-          </select>
-        </label>
-        <label><input id="emitPageSetup" type="checkbox" checked /> Page setup</label>
-        <label><input id="emitTypography" type="checkbox" checked /> Typography</label>
-        <label>Asset dir <input id="assetDir" type="text" value="assets" /></label>
-      </div>
-    </details>
+    <div class="disclosures">
+      <details class="disclosure">
+        <summary>Options</summary>
+        <div class="options-grid">
+          <label>Comments
+            <select id="comments">
+              <option value="inline" selected>inline</option>
+              <option value="summary">summary</option>
+              <option value="none">none</option>
+            </select>
+          </label>
+          <label><input id="emitPageSetup" type="checkbox" checked /> Page setup</label>
+          <label><input id="emitTypography" type="checkbox" checked /> Typography</label>
+          <label>Asset dir <input id="assetDir" type="text" value="assets" /></label>
+        </div>
+      </details>
+
+      <details id="diagsWrap" class="disclosure hidden">
+        <summary id="diagsSummary">Notes</summary>
+        <div id="diags" class="diag-list"></div>
+      </details>
+
+      <details id="assetsWrap" class="disclosure hidden">
+        <summary id="assetsSummary">Assets</summary>
+        <div id="assetsGrid" class="assets-grid"></div>
+      </details>
+    </div>
 
     <div id="error" class="error hidden" role="alert"></div>
 
-    <details id="diagsWrap" class="disclosure hidden">
-      <summary id="diagsSummary">Notes</summary>
-      <div id="diags" class="diag-list"></div>
-    </details>
+    <section class="workspace" aria-label="Generated Typst and live preview">
+      <div class="pane">
+        <div class="pane-head">
+          <strong>Generated Typst</strong>
+          <span id="codeMeta" class="pane-meta"></span>
+        </div>
+        <pre id="out">// Drop a .docx or pick a sample above…</pre>
+      </div>
 
-    <details id="assetsWrap" class="disclosure hidden">
-      <summary id="assetsSummary">Assets</summary>
-      <div id="assetsGrid" class="assets-grid"></div>
-    </details>
-
-    <pre id="out">// Drop a .docx or pick a sample above…</pre>
+      <div class="pane">
+        <div class="pane-head">
+          <strong>Live Preview</strong>
+          <span id="previewStatus" class="pane-meta">Loading Typst WASM…</span>
+        </div>
+        <div id="preview" class="preview-body">
+          <div class="preview-placeholder">Loading client-side Typst compiler…</div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script type="module">
     import init, { convertDocx, converterVersion } from "./pkg/docx2typst_wasm.js";
 
+    const TYPST_TS_VERSION = "0.7.0";
+    const LOCAL_TYPST_BASE = "./vendor/typst";
+    const CDN_TYPST_JS = `https://cdn.jsdelivr.net/npm/@myriaddreamin/typst.ts@${TYPST_TS_VERSION}/dist/esm/contrib/all-in-one-lite.bundle.js`;
+    const CDN_COMPILER_WASM = `https://cdn.jsdelivr.net/npm/@myriaddreamin/typst-ts-web-compiler@${TYPST_TS_VERSION}/pkg/typst_ts_web_compiler_bg.wasm`;
+    const CDN_RENDERER_WASM = `https://cdn.jsdelivr.net/npm/@myriaddreamin/typst-ts-renderer@${TYPST_TS_VERSION}/pkg/typst_ts_renderer_bg.wasm`;
+
     const status = document.getElementById("status");
     const attribution = document.getElementById("attribution");
     const errorEl = document.getElementById("error");
     const out = document.getElementById("out");
+    const codeMeta = document.getElementById("codeMeta");
+    const previewEl = document.getElementById("preview");
+    const previewStatus = document.getElementById("previewStatus");
     const diagsWrap = document.getElementById("diagsWrap");
     const diagsSummary = document.getElementById("diagsSummary");
     const diags = document.getElementById("diags");
@@ -458,6 +580,21 @@
       errorEl.classList.add("hidden");
     }
 
+    function showPreviewMessage(text, detail = "") {
+      previewEl.replaceChildren();
+      const box = document.createElement("div");
+      box.className = "preview-placeholder";
+      const line = document.createElement("div");
+      line.textContent = text;
+      box.appendChild(line);
+      if (detail) {
+        const pre = document.createElement("pre");
+        pre.textContent = detail;
+        box.appendChild(pre);
+      }
+      previewEl.appendChild(box);
+    }
+
     function baseFileName(name) {
       if (!name) return "document";
       return name.replace(/\.docx$/i, "") || "document";
@@ -523,8 +660,8 @@
       const total = list.reduce((sum, d) => sum + (d.count || 1), 0);
       diagsSummary.textContent =
         list.length === total
-          ? `${total} diagnostic note${total === 1 ? "" : "s"}`
-          : `${list.length} diagnostic notes (${total} total)`;
+          ? `${total} note${total === 1 ? "" : "s"}`
+          : `${list.length} notes (${total} total)`;
       for (const d of list) {
         const card = document.createElement("div");
         card.className = `diag ${d.severity === "info" ? "info" : "warning"}`;
@@ -572,7 +709,7 @@
       clearAssetPreviews();
       const entries = Object.entries(assets || {});
       if (entries.length === 0) return;
-      assetsSummary.textContent = `${entries.length} extracted asset${entries.length === 1 ? "" : "s"}`;
+      assetsSummary.textContent = `${entries.length} asset${entries.length === 1 ? "" : "s"}`;
       for (const [name, rawBytes] of entries) {
         const bytes = toUint8Array(rawBytes);
         const card = document.createElement("div");
@@ -593,12 +730,119 @@
       assetsWrap.classList.remove("hidden");
     }
 
+    let typstPromise = null;
+    async function loadTypstEngine() {
+      let mod;
+      let useLocal = false;
+      try {
+        mod = await import(`${LOCAL_TYPST_BASE}/all-in-one-lite.bundle.js`);
+        useLocal = true;
+      } catch {
+        mod = await import(CDN_TYPST_JS);
+      }
+      const { $typst } = mod;
+      const compilerWasm = useLocal
+        ? new URL(`${LOCAL_TYPST_BASE}/typst_ts_web_compiler_bg.wasm`, window.location.href).href
+        : CDN_COMPILER_WASM;
+      const rendererWasm = useLocal
+        ? new URL(`${LOCAL_TYPST_BASE}/typst_ts_renderer_bg.wasm`, window.location.href).href
+        : CDN_RENDERER_WASM;
+
+      $typst.setCompilerInitOptions({ getModule: () => compilerWasm });
+      $typst.setRendererInitOptions({ getModule: () => rendererWasm });
+      await Promise.all([$typst.getCompiler(), $typst.getRenderer()]);
+      return $typst;
+    }
+
+    function getTypstEngine() {
+      if (!typstPromise) {
+        typstPromise = loadTypstEngine().catch(err => {
+          typstPromise = null;
+          throw err;
+        });
+      }
+      return typstPromise;
+    }
+
     let wasmReady = false;
     let loadSeq = 0;
+    let renderSeq = 0;
+    let renderQueue = Promise.resolve();
     let lastBytes = null;
     let lastName = null;
     let lastResult = null;
     let lastAssetDir = "assets";
+
+    function schedulePreview(result, assetDir) {
+      const seq = ++renderSeq;
+      previewStatus.textContent = "Rendering…";
+      if (!previewEl.querySelector("svg")) {
+        showPreviewMessage("Compiling Typst preview in WebAssembly…");
+      }
+
+      renderQueue = renderQueue.then(async () => {
+        if (seq !== renderSeq) return;
+        let $typst;
+        try {
+          $typst = await getTypstEngine();
+        } catch (err) {
+          if (seq !== renderSeq) return;
+          previewStatus.textContent = "Preview unavailable";
+          showPreviewMessage(
+            "Typst WASM compiler could not be loaded. You can still copy or download the generated .typ file.",
+            err instanceof Error ? err.message : String(err)
+          );
+          return;
+        }
+        if (seq !== renderSeq) return;
+
+        try {
+          const t0 = performance.now();
+          const compiler = await $typst.getCompiler();
+          await compiler.reset();
+          compiler.resetShadow();
+
+          const cleanDir = assetDir.replace(/^\/+|\/+$/g, "");
+          for (const [assetName, rawBytes] of Object.entries(result.assets || {})) {
+            const cleanName = assetName.replace(/^\/+/, "");
+            const vfsPath = cleanDir ? `/${cleanDir}/${cleanName}` : `/${cleanName}`;
+            compiler.mapShadow(vfsPath, toUint8Array(rawBytes));
+          }
+          compiler.addSource("/main.typ", result.typst);
+
+          const compiled = await compiler.compile({
+            mainFilePath: "/main.typ",
+            diagnostics: "unix",
+          });
+          if (seq !== renderSeq) return;
+
+          if (!compiled || !compiled.result) {
+            const diagText = Array.isArray(compiled?.diagnostics) && compiled.diagnostics.length > 0
+              ? compiled.diagnostics.join("\n")
+              : "Typst compilation returned no output.";
+            previewStatus.textContent = "Compile error";
+            showPreviewMessage("Live preview could not compile this document.", diagText);
+            return;
+          }
+
+          const svg = await $typst.svg({ vectorData: compiled.result });
+          if (seq !== renderSeq) return;
+
+          const ms = Math.round(performance.now() - t0);
+          previewEl.innerHTML = svg;
+          const pages = previewEl.querySelectorAll(".typst-page").length;
+          const pageSuffix = pages > 0 ? ` · ${pages} page${pages === 1 ? "" : "s"}` : "";
+          previewStatus.textContent = `Rendered in ${ms} ms${pageSuffix}`;
+        } catch (err) {
+          if (seq !== renderSeq) return;
+          previewStatus.textContent = "Render failed";
+          showPreviewMessage(
+            "Live preview hit an error while rendering. The generated Typst source is still available on the left.",
+            err instanceof Error ? err.message : String(err)
+          );
+        }
+      });
+    }
 
     function run() {
       if (!wasmReady || !lastBytes) return;
@@ -620,6 +864,7 @@
         const assetCount = Object.keys(res.assets || {}).length;
         const lines = res.typst.split("\n").length;
         out.textContent = res.typst;
+        codeMeta.textContent = `${lines} lines`;
         setOutputActionsEnabled(true, assetCount);
 
         const parts = [lastName || "document", `${ms} ms`, `${lines} lines`];
@@ -628,9 +873,14 @@
 
         renderDiagnostics(res.diagnostics || []);
         renderAssets(res.assets);
+        schedulePreview(res, assetDir);
       } catch (err) {
         lastResult = null;
+        ++renderSeq;
         out.textContent = "// Conversion failed.";
+        codeMeta.textContent = "";
+        previewStatus.textContent = "";
+        showPreviewMessage("Conversion failed.");
         renderDiagnostics([]);
         clearAssetPreviews();
         setOutputActionsEnabled(false, 0);
@@ -655,6 +905,7 @@
         lastBytes = null;
         lastResult = null;
         out.textContent = "// Could not read file.";
+        codeMeta.textContent = "";
         renderDiagnostics([]);
         clearAssetPreviews();
         setOutputActionsEnabled(false, 0);
@@ -751,6 +1002,9 @@
       drop.classList.remove("over");
       handleFile(e.dataTransfer.files[0]);
     });
+
+    // Kick off Typst WASM loading in the background without blocking docx2typst-wasm init.
+    getTypstEngine().catch(() => {});
 
     try {
       await init();
